@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Startup Idea Analyzer — AI-Powered Analysis</title>
+
+    <meta name="description"
+        content="Validate your business idea instantly with AI. Get strengths, weaknesses, target audience analysis, market opportunity insights, and a Go/No-Go verdict powered by Gemini." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08090d;
+            --surface: #10121a;
+            --surface2: #161925;
+            --border: rgba(255, 255, 255, 0.07);
+            --border-glow: rgba(99, 102, 241, 0.4);
+            --text: #e8eaf0;
+            --text-muted: #7a7f99;
+            --accent: #6366f1;
+            --accent2: #8b5cf6;
+            --accent3: #06b6d4;
+            --green: #10b981;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+            --card-radius: 18px;
+            --glow: 0 0 40px rgba(99, 102, 241, 0.15);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Background mesh ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% -10%, rgba(99, 102, 241, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 110%, rgba(139, 92, 246, 0.10) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 840px;
+            margin: 0 auto;
+            padding: 48px 20px 80px;
+        }
+
+        /* ── Header ── */
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #a5b4fc;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #6366f1;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2rem, 6vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 50%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ── Input card ── */
+        .input-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 32px;
+            margin-bottom: 28px;
+            box-shadow: var(--glow), 0 4px 40px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.3s;
+        }
+
+        .input-card:focus-within {
+            border-color: rgba(99, 102, 241, 0.35);
+            box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.15), var(--glow), 0 4px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .input-label svg {
+            opacity: 0.7;
+        }
+
+        .api-key-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .api-key-input {
+            flex: 1;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .api-key-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .api-key-input:focus {
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .api-key-link {
+            font-size: 12px;
+            color: #a5b4fc;
+            text-decoration: none;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .api-key-link:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 20px 0;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            line-height: 1.65;
+            resize: vertical;
+            min-height: 160px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea:focus {
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* ── CTA Button ── */
+        .btn-validate {
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.01em;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 24px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-validate::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn-validate:hover:not(:disabled)::before {
+            opacity: 1;
+        }
+
+        .btn-validate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.55);
+        }
+
+        .btn-validate:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-validate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* ── Loading ── */
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 48px 32px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            margin-bottom: 28px;
+        }
+
+        .loading-section.visible {
+            display: block;
+        }
+
+        .spinner-ring {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 3px solid rgba(99, 102, 241, 0.15);
+            border-top-color: #6366f1;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .loading-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .loading-dots span {
+            display: inline-block;
+            animation: blink 1.4s ease-in-out infinite both;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        @keyframes blink {
+
+            0%,
+            80%,
+            100% {
+                opacity: 0;
+            }
+
+            40% {
+                opacity: 1;
+            }
+        }
+
+        /* ── Results ── */
+        #results {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        #results.visible {
+            display: flex;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Verdict banner ── */
+        .verdict-banner {
+            border-radius: var(--card-radius);
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .verdict-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.07;
+        }
+
+        .verdict-banner.go {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .verdict-banner.go::before {
+            background: var(--green);
+        }
+
+        .verdict-banner.nogo {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .verdict-banner.nogo::before {
+            background: var(--red);
+        }
+
+        .verdict-banner.maybe {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .verdict-banner.maybe::before {
+            background: var(--yellow);
+        }
+
+        .verdict-icon {
+            font-size: 48px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 12px currentColor);
+            line-height: 1;
+        }
+
+        .verdict-content {
+            flex: 1;
+        }
+
+        .verdict-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+
+        .verdict-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .verdict-summary {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.6;
+        }
+
+        /* ── Analysis cards ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 580px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .analysis-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 22px 24px;
+            transition: border-color 0.25s, transform 0.2s;
+        }
+
+        .analysis-card:hover {
+            border-color: rgba(99, 102, 241, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .card-icon.green {
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .card-icon.red {
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        .card-icon.blue {
+            background: rgba(6, 182, 212, 0.12);
+        }
+
+        .card-icon.purple {
+            background: rgba(139, 92, 246, 0.12);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .card-body {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .card-body ul {
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .card-body ul li {
+            padding: 5px 0 5px 20px;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-body ul li:last-child {
+            border-bottom: none;
+        }
+
+        .card-body ul li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 11px;
+            top: 7px;
+        }
+
+        .score-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .score-bar-track {
+            flex: 1;
+            height: 6px;
+            background: var(--border);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
+
+        .score-num {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 32px;
+            text-align: right;
+        }
+
+        /* ── Error ── */
+        .error-box {
+            display: none;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 14px;
+            color: #fca5a5;
+            margin-bottom: 20px;
+        }
+
+        .error-box.visible {
+            display: block;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        footer a {
+            color: #a5b4fc;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+
+        <!-- Header -->
+        <header>
+            <div class="badge">
+                <span class="badge-dot"></span>
+                Powered by Gemini AI
+            </div>
+            <h1>Business Idea Validator</h1>
+            <p class="subtitle">Describe your business idea and get an instant AI-powered analysis covering strengths,
+                weaknesses, market potential, and a clear Go/No-Go verdict.</p>
+        </header>
+
+        <!-- Input Section -->
+        <div class="input-card">
+
+
+
+            <!-- Idea input -->
+            <div class="input-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path
+                        d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                Your Business Idea
+            </div>
+            <textarea id="ideaInput"
+                placeholder="E.g. An AI-powered meal planning app that learns your dietary preferences, budget, and lifestyle — then auto-generates weekly grocery lists and recipes, integrating with local delivery services…"
+                maxlength="2000"></textarea>
+            <div class="char-count"><span id="charCount">0</span> / 2000</div>
+
+            <button class="btn-validate" id="validateBtn" onclick="validateIdea()">
+                <span class="btn-text">
+                    <span>Validate My Idea</span><span>🚀</span>
+                </span>
+            </button>
+        </div>
+
+        <!-- Error -->
+        <div class="error-box" id="errorBox"></div>
+
+        <!-- Loading -->
+        <div class="loading-section" id="loadingSection">
+            <div class="spinner-ring"></div>
+            <div class="loading-title">Analysing your idea<span
+                    class="loading-dots"><span>.</span><span>.</span><span>.</span></span></div>
+            <div class="loading-sub">Gemini is evaluating market viability, competitors, and growth potential</div>
+        </div>
+
+        <!-- Results -->
+        <div id="results">
+            <!-- Verdict -->
+            <div class="verdict-banner" id="verdictBanner">
+                <div class="verdict-icon" id="verdictIcon"></div>
+                <div class="verdict-content">
+                    <div class="verdict-label">AI Verdict</div>
+                    <div class="verdict-title" id="verdictTitle"></div>
+                    <div class="verdict-summary" id="verdictSummary"></div>
+                </div>
+            </div>
+
+            <!-- Cards grid -->
+            <div class="cards-grid">
+                <!-- Strengths -->
+                <div class="analysis-card">
+                    <div class="card-header">
+                        <div class="card-icon green">💪</div>
+                        <div class="card-title">Strengths</div>
+                    </div>
+                    <div class="card-body" id="strengthsBody"></div>
+                </div>
+
+                <!-- Weaknesses -->
+                <div class="analysis-card">
+                    <div class="card-header">
+                        <div class="card-icon red">⚠️</div>
+                        <div class="card-title">Weaknesses</div>
+                    </div>
+                    <div class="card-body" id="weaknessesBody"></div>
+                </div>
+
+                <!-- Target Audience -->
+                <div class="analysis-card">
+                    <div class="card-header">
+                        <div class="card-icon blue">🎯</div>
+                        <div class="card-title">Target Audience</div>
+                    </div>
+                    <div class="card-body" id="audienceBody"></div>
+                </div>
+
+                <!-- Market Opportunity -->
+                <div class="analysis-card">
+                    <div class="card-header">
+                        <div class="card-icon purple">📈</div>
+                        <div class="card-title">Market Opportunity</div>
+                    </div>
+                    <div class="card-body" id="marketBody"></div>
+                    <div class="score-row">
+                        <span class="score-label">Viability Score</span>
+                        <div class="score-bar-track">
+                            <div class="score-bar-fill" id="scoreBar" style="width:0%"></div>
+                        </div>
+                        <span class="score-num" id="scoreNum">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>
+  Built by Ahmad Yousaf using 
+  <a href="https://aistudio.google.com/" target="_blank">Google Gemini</a>
+</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // ── Char counter ──
+        const ideaInput = document.getElementById('ideaInput');
+        const charCount = document.getElementById('charCount');
+        ideaInput.addEventListener('input', () => {
+            charCount.textContent = ideaInput.value.length;
+        });
+
+        // ── Helper: render bullet list or paragraph ──
+        function renderList(text) {
+            const lines = text.split('\n').map(l => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+            if (lines.length <= 1) return `<p>${text.trim()}</p>`;
+            return '<ul>' + lines.map(l => `<li>${l}</li>`).join('') + '</ul>';
+        }
+
+        // ── Main validation ──
+        async function validateIdea() {
+            const idea = ideaInput.value.trim();
+            const errBox = document.getElementById('errorBox');
+            const loading = document.getElementById('loadingSection');
+            const results = document.getElementById('results');
+            const btn = document.getElementById('validateBtn');
+
+            // Reset
+            errBox.classList.remove('visible');
+            results.classList.remove('visible');
+            results.style.display = 'none';
+
+            if (idea.length < 20) {
+                showError('Please describe your business idea in at least 20 characters.');
+                return;
+            }
+
+            // Show loading
+            loading.classList.add('visible');
+            btn.disabled = true;
+
+            console.log("🚀 Requesting analysis for:", idea.substring(0, 50) + "...");
+
+            try {
+                const fetchUrl = window.location.origin + '/api/validate';
+                console.log("🔗 Fetching from:", fetchUrl);
+                const res = await fetch('/api/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ idea })
+                });
+
+                console.log("📡 Response Status:", res.status);
+
+                const responseText = await res.text();
+                console.log("📝 Raw Server Response:", responseText);
+
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch (e) {
+                    console.error("❌ Failed to parse response as JSON:", e);
+                    throw new Error(`Server returned an invalid format. Check the console for the raw response. (Status: ${res.status})`);
+                }
+
+                if (!res.ok) {
+                    console.error("❌ API Error:", data);
+                    throw new Error(data.error || `Server error ${res.status}`);
+                }
+
+                console.log("✅ Analysis Received:", data);
+
+                loading.classList.remove('visible');
+                renderResults(data);
+
+            } catch (err) {
+                console.error("🚨 Full Execution Error:", err);
+                loading.classList.remove('visible');
+                showError(err.message || 'Something went wrong. Please try again later.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function showError(msg) {
+            const errBox = document.getElementById('errorBox');
+            errBox.textContent = '⚠️  ' + msg;
+            errBox.classList.add('visible');
+        }
+
+        function renderResults(d) {
+            // Verdict
+            const banner = document.getElementById('verdictBanner');
+            banner.className = 'verdict-banner';
+            const v = (d.verdict || '').toUpperCase();
+            const iconEl = document.getElementById('verdictIcon');
+            if (v === 'GO') {
+                banner.classList.add('go');
+                iconEl.textContent = '✅';
+            } else if (v === 'NO-GO') {
+                banner.classList.add('nogo');
+                iconEl.textContent = '🚫';
+            } else {
+                banner.classList.add('maybe');
+                iconEl.textContent = '🤔';
+            }
+            document.getElementById('verdictTitle').textContent = d.verdictTitle || v;
+            document.getElementById('verdictSummary').textContent = d.verdictSummary || '';
+
+            // Sections
+            document.getElementById('strengthsBody').innerHTML = renderList((d.strengths || []).join('\n'));
+            document.getElementById('weaknessesBody').innerHTML = renderList((d.weaknesses || []).join('\n'));
+            document.getElementById('audienceBody').innerHTML = renderList((d.targetAudience || []).join('\n'));
+            document.getElementById('marketBody').innerHTML = renderList((d.marketOpportunity || []).join('\n'));
+
+            // Score bar
+            const score = Math.min(100, Math.max(0, parseInt(d.viabilityScore) || 0));
+            document.getElementById('scoreNum').textContent = score + '/100';
+            setTimeout(() => {
+                document.getElementById('scoreBar').style.width = score + '%';
+            }, 100);
+
+            // Show results
+            const results = document.getElementById('results');
+            results.style.display = 'flex';
+            results.classList.add('visible');
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+
+</html>

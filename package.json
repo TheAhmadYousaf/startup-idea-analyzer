@@ -1,0 +1,12 @@
+{
+  "name": "business-idea-validator",
+  "version": "1.0.0",
+  "description": "AI-powered Business Idea Validator",
+  "scripts": {
+    "start": "serve ."
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
